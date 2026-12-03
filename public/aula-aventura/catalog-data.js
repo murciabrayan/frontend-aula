@@ -4,7 +4,7 @@
 window.ClassroomCatalog = {
   // Corte público actual. El contenido de los demás grados permanece guardado,
   // pero el catálogo los presenta como "En preparación".
-  releasedGrades: ['1'],
+  releasedGrades: ['1', '2'],
   grades: [
     { id: '1', name: 'Primero', tone: 'honey', description: 'Conocer y descubrir.', classes: [
       { id: 'exploradores-digitales', title: 'Exploradores digitales', description: 'Aprendemos a ingresar, cuidar nuestra contraseña, reconocer nuestro espacio digital y guardar trabajos.', available: true, illustration: 'desktop', href: 'exploradores', offline:'primero-01-exploradores-digitales.pdf', finalActivity: true, parts: [
@@ -76,7 +76,7 @@ window.ClassroomCatalog = {
 };
 window.FirstGradeCurriculum?.supplementCatalog(window.ClassroomCatalog);
 
-const lessonCards = (lessons, player) => Object.values(lessons).map(({ meta, intro, parts }) => ({
+const lessonCards = (lessons, player, grade = 'primero') => Object.values(lessons).map(({ meta, intro, parts }) => ({
   id: meta.slug,
   title: meta.title,
   description: intro,
@@ -84,13 +84,15 @@ const lessonCards = (lessons, player) => Object.values(lessons).map(({ meta, int
   cover: meta.cover,
   available: true,
   href: player + '?clase=' + meta.slug,
-  offline: 'primero-' + meta.number + '-' + meta.slug + '.pdf',
+  offline: grade + '-' + meta.number + '-' + meta.slug + '.pdf',
   finalActivity: true,
-  parts: parts.map(({ id, title, description, art }) => ({ id, title, description, art })),
+  parts: parts.map(({ id, title, description, art, trust }) => ({ id, title, description, art, trust })),
 }));
 
 const workshopLessons = [...Object.values(window.PrimaryUnits), ...Object.values(window.Annual.units)];
-const firstGrade = window.ClassroomCatalog.grades[0];
+const [firstGrade, secondGrade] = window.ClassroomCatalog.grades;
+const secondGradeWorkshops = workshopLessons.filter(unit => unit.meta.gradeId === '2' && unit.meta.subject === 'informatica');
+secondGrade.classes = lessonCards([...Object.values(window.SecondGradeClasses), ...secondGradeWorkshops], 'continuacion-segundo', 'segundo');
 window.ClassroomCatalog.roboticsGrades = window.ClassroomCatalog.grades.map(({ id, name, tone }) => ({
   id, name, tone,
   description: id === '1' ? 'Robots, señales y mecanismos.' : 'Clases en preparación.',

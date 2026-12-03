@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 const project = path.resolve(__dirname, '..');
 const source = path.join(project, 'public', 'aula-aventura');
 const output = path.join(project, 'dist-aula-aventura');
-const publishedFirstGradeGuides = new Set([
+const publishedGuides = new Set([
   'primero-01-exploradores-digitales.pdf', 'primero-02-partes-del-computador.pdf',
   'primero-03-tecnologia.pdf', 'primero-04-instrucciones.pdf',
   'primero-05-programacion-flechas.pdf', 'primero-06-patrones-mensajes.pdf',
@@ -15,12 +15,13 @@ const publishedFirstGradeGuides = new Set([
   'primero-01-biologia-mi-cuerpo-y-mis-sentidos.pdf', 'primero-01-robotica-makey-makey.pdf', 'primero-02-biologia-primero-seres-vivos.pdf',
   'primero-02-robotica-creati-labs.pdf', 'primero-03-biologia-primero-semillas.pdf', 'primero-03-robotica-ruedas-y-ejes.pdf',
   'primero-04-biologia-primero-animales.pdf', 'primero-04-robotica-primero-palancas.pdf',
+  'segundo-01-entorno-trabajo.pdf', 'segundo-02-componentes-programas.pdf', 'segundo-03-eventos.pdf',
+  'segundo-04-bucles-dibujan.pdf', 'segundo-05-bucles-anidados.pdf', 'segundo-06-condicionales.pdf',
+  'segundo-07-historias-bloques.pdf', 'segundo-08-confianza-digital.pdf', 'segundo-09-informatica-segundo-cartel-digital.pdf',
 ]);
 const offlineMaterials = fs.readdirSync(path.join(source, 'materiales-sin-conexion'))
-  // El corte publico actual contiene solamente las guias de grado primero.
-  // Las guias de los demas grados permanecen en el repositorio para futuros
-  // lanzamientos, pero no deben terminar en el artefacto de demostracion.
-  .filter(file => publishedFirstGradeGuides.has(file))
+  // Solo incluye guías de las clases publicadas.
+  .filter(file => publishedGuides.has(file))
   .sort()
   .map(file => `materiales-sin-conexion/${file}`);
 const files = [
@@ -60,6 +61,8 @@ const files = [
   'assets/robotica-montajes-makey-v1.png', 'assets/robotics-first-sprites-v1.png', 'assets/second-grade-classroom-v2.png',
   'assets/second-grade-hardware-v1.png', 'assets/second-grade-programming-v1.png', 'assets/second-grade-trust-v1.png',
   'assets/annual-rover.webp',
+  'annual-informatics-second.js', 'continuacion-segundo.html', 'second-grade-activities.js',
+  'second-grade-content.js', 'second-grade-curriculum.js',
   ...offlineMaterials,
 ];
 
