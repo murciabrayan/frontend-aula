@@ -2,7 +2,13 @@
 (async () => {
   if (document.documentElement.classList.contains('aula-auth-pending') && !await window.AulaTeacherAccess) return;
   const $ = id => document.getElementById(id);
-  const { grades } = window.ClassroomCatalog;
+  const { grades, roboticsGrades, biologyGrades } = window.ClassroomCatalog;
+  const subjects = { '': { name: 'Informática', grades } };
+  if (roboticsGrades) subjects['/robotica'] = { name: 'Robótica', grades: roboticsGrades };
+  if (biologyGrades) subjects['/biologia'] = { name: 'Biología', grades: biologyGrades };
+  let prefix = '';
+  const subjectName = () => subjects[prefix].name;
+  const subjectPath = path => prefix + path;
   const releasedGrades = new Set(window.ClassroomCatalog.releasedGrades || grades.map(grade => grade.id));
   for (const grade of grades) {
     if (!releasedGrades.has(grade.id)) grade.classes.forEach(item => { item.available = false; });
@@ -27,7 +33,10 @@
     return `<span class="topic-icon ${className}" aria-hidden="true">${icons[kind] || icons.computer}</span>`;
   }
   const secondHardware = new Set(['monitor','keyboard','mouse','tower','cpu','ram','drive','motherboard','folder','paint','window','ai']);
-  const secondArt = id => `g2-art g2-${secondHardware.has(id) ? 'hardware' : 'programming'}-${id}`;
+  const secondClassroom = new Set(['puma', 'hen', 'meal', 'magnifier', 'alarm', 'compass']);
+  const secondArt = id => `g2-art g2-${secondHardware.has(id) ? 'hardware' : secondClassroom.has(id) ? 'classroom' :
+    window.FourthGradeSprites?.includes(id) ? 'fourth' : window.FifthGradeSprites?.includes(id) ? 'fifth' :
+      window.RoboticsFirstSprites?.includes(id) ? 'robotics' : 'programming'}-${id}`;
   const sprites = (family, ...ids) => ids.map(id => `${family} ${family}-${id}`);
   const device = id => `device-sprite device-${id}`;
   const kid = id => `kid-ui-icon icon-${id}`;
@@ -122,6 +131,8 @@
     return `<span class="catalog-art catalog-art-${size} ${classes.length === 1 ? 'is-single' : ''}">${classes.map(name => `<span class="${escape(name)}"></span>`).join('')}</span>`;
   }
   function partIllustration(item, part) {
+    const photo = part.art?.map(window.Annual.artSource).find(Boolean);
+    if (photo) return '<img class="annual-part-art" src="' + escape(photo) + '" alt="">';
     if (Number.isInteger(part.trust)) return artwork(sprites('g2-trust-scene', part.trust), 'part');
     const art = part.art?.map(secondArt) || partArt[item.id]?.[part.id];
     return art ? artwork(art, 'part') : illustration(part.illustration);
@@ -131,11 +142,16 @@
     const legacyPath = location.hash.startsWith('#/') ? location.hash.slice(1) : '';
     const relativePath = location.pathname.startsWith(basePath) ? location.pathname.slice(basePath.length) : '';
     const path = legacyPath || (relativePath && !/^index(?:\.html)?\/?$/.test(relativePath) ? `/${relativePath}` : '/grados');
-    const match = path.match(/^\/grado\/([1-5])(?:\/clase\/([a-z0-9-]+))?\/?$/);
-    if (!match) return { path: '/grados', grade: null, item: null };
-    const grade = grades.find(item => item.id === match[1]);
+    const prefix = Object.keys(subjects).find(key => key && (path === key || path.startsWith(key + '/'))) || '';
+    const match = path.slice(prefix.length).match(/^\/grado\/([1-5])(?:\/clase\/([a-z0-9-]+))?\/?$/);
+    if (!match) {
+      if (prefix === '/biologia') return { path: '/grados', grade: null, item: null, prefix: '' };
+      return { path: prefix + '/grados', grade: null, item: null, prefix };
+    }
+    const grade = subjects[prefix].grades.find(item => item.id === match[1]);
+    if (!grade) return { path: '/grados', grade: null, item: null, prefix: '' };
     const item = match[2] && grade.classes.find(item => item.id === match[2] && item.available);
-    return { path: item ? `/grado/${grade.id}/clase/${item.id}` : `/grado/${grade.id}`, grade, item: item || null };
+    return { path: prefix + (item ? `/grado/${grade.id}/clase/${item.id}` : `/grado/${grade.id}`), grade, item: item || null, prefix };
   }
   function navigate(path, replace = false) {
     const isModal = path.includes('/clase/');
@@ -143,34 +159,40 @@
     renderRoute(true);
   }
   function breadcrumb(grade) {
+    if (prefix === '/biologia') {
+      $('breadcrumbs').innerHTML = '<a href="grados" data-route="/grados">Ir al aula</a><span class="breadcrumb-divider" aria-hidden="true">/</span><span aria-current="page">Biología · Primero</span>';
+      return;
+    }
     $('breadcrumbs').innerHTML = grade
-      ? `<a href="${routeURL('/grados')}" data-route="/grados">${svg('<path d="m9 5-7 7 7 7m-7-7h20"/>')} Todos los grados</a><span class="breadcrumb-divider" aria-hidden="true">/</span><span aria-current="page">${escape(grade.name)}</span>`
-      : '<span aria-current="page">Informática</span>';
+      ? `<a href="${routeURL(subjectPath('/grados'))}" data-route="${subjectPath('/grados')}">${svg('<path d="m9 5-7 7 7 7m-7-7h20"/>')} Todos los grados</a><span class="breadcrumb-divider" aria-hidden="true">/</span><span aria-current="page">${escape(grade.name)}</span>`
+      : `<span aria-current="page">${subjectName()}</span>`;
   }
   function showGrades() {
     $('page-eyebrow').textContent = 'APRENDAMOS JUNTOS';
     $('page-title').textContent = 'Nuestros grados';
-    $('page-description').textContent = 'Elige el grado para ver sus clases de informática.';
-    $('catalog-content').innerHTML = `<div class="grade-grid">${grades.map(grade => {
+    $('page-description').textContent = `Elige el grado para ver sus clases de ${subjectName().toLowerCase()}.`;
+    $('catalog-content').innerHTML = `<div class="grade-grid">${subjects[prefix].grades.map(grade => {
       const available = grade.classes.filter(item => item.available).length;
-      return `<a class="grade-card tone-${grade.tone}" href="${routeURL(`/grado/${grade.id}`)}" data-route="/grado/${grade.id}" aria-label="Ver las clases de ${escape(grade.name)}">
+      const path = subjectPath(`/grado/${grade.id}`);
+      return `<a class="grade-card tone-${grade.tone}" href="${routeURL(path)}" data-route="${path}" aria-label="Ver las clases de ${escape(grade.name)}">
         <span class="grade-number" aria-hidden="true">${grade.id}<sup>º</sup></span>
         <h2>${escape(grade.name)}</h2><p>${escape(grade.description)}</p>
         <span class="grade-card-footer"><span>${available ? `${available} ${available===1?'clase disponible':'clases disponibles'}` : 'En preparación'}</span><span class="card-arrow" aria-hidden="true">→</span></span>
       </a>`;
     }).join('')}</div>`;
-    $('catalog-status').textContent = 'Cinco grados de informática. Selecciona uno para ver sus clases.';
+    $('catalog-status').textContent = `Cinco grados de ${subjectName().toLowerCase()}. Selecciona uno para ver sus clases.`;
   }
   function showClasses(grade) {
-    $('page-eyebrow').textContent = 'INFORMÁTICA';
+    $('page-eyebrow').textContent = subjectName().toUpperCase();
     $('page-title').textContent = `Clases de ${grade.name.toLowerCase()}`;
     $('page-description').textContent = grade.classes.some(item => item.available)
       ? 'Elige una clase y conoce lo que vamos a aprender.'
       : 'Estamos preparando las clases para este grado.';
-    $('catalog-content').innerHTML = `<div class="classes-grid">${grade.classes.map((item, index) => {
-      const path = `/grado/${grade.id}/clase/${item.id}`;
+    $('catalog-content').innerHTML = `<div class="classes-grid${prefix ? ' subject-classes' : ''}">${grade.classes.map((item, index) => {
+      const path = subjectPath(`/grado/${grade.id}/clase/${item.id}`);
       const art = item.art?.map(secondArt) || classArt[item.id];
-      const image = `<div class="class-card-illustration" aria-hidden="true">${art ? artwork(art, 'class') : illustration(item.illustration)}</div>`;
+      const photo = item.art?.map(window.Annual.artSource).find(Boolean);
+      const image = `<div class="class-card-illustration" aria-hidden="true">${item.cover ? '<img class="catalog-primary-cover" src="' + escape(item.cover) + '" alt="">' : photo ? '<img class="annual-cover-art" src="' + escape(photo) + '" alt="">' : art ? artwork(art, 'class') : illustration(item.illustration)}</div>`;
       return `<article class="class-card ${item.available ? 'is-available' : 'is-planned'}" aria-labelledby="title-${escape(item.id)}">
         <div class="class-card-top"><span class="class-number">CLASE ${String(index + 1).padStart(2, '0')}</span>${item.available ? '<span class="availability">Disponible</span>' : ''}</div>
         ${image}<h2 id="title-${escape(item.id)}">${escape(item.title)}</h2><p>${escape(item.description)}</p>
@@ -183,8 +205,8 @@
     $('catalog-status').textContent = `${grade.name}: ${count} ${count === 1 ? 'clase disponible' : 'clases disponibles'}.`;
   }
   function showParts(grade, item) {
-    restoreRoute=`/grado/${grade.id}/clase/${item.id}`;
-    $('class-eyebrow').textContent = `INFORMÁTICA · ${grade.name.toUpperCase()} · CLASE ${String(grade.classes.indexOf(item)+1).padStart(2,'0')}`;
+    restoreRoute=subjectPath(`/grado/${grade.id}/clase/${item.id}`);
+    $('class-eyebrow').textContent = `${subjectName().toUpperCase()} · ${grade.name.toUpperCase()} · CLASE ${String(grade.classes.indexOf(item)+1).padStart(2,'0')}`;
     $('class-title').textContent = item.title;
     $('class-objective').textContent = item.description;
     document.querySelector('.parts-heading > span').textContent = `${item.parts.length} partes`;
@@ -210,12 +232,22 @@
   }
   function renderRoute(focus = false) {
     const route = currentRoute();
+    prefix = route.prefix;
     const canonicalPath = routeURL(route.path);
     if (location.pathname !== canonicalPath || location.hash) history.replaceState(history.state, '', canonicalPath);
-    const key = route.grade ? `grade-${route.grade.id}` : 'grades';
+    const key = prefix + (route.grade ? `grade-${route.grade.id}` : 'grades');
     const changed = key !== viewKey;
     if (changed) {
       viewKey = key;
+      if (Object.keys(subjects).length > 1) {
+        $('catalog-subjects').hidden = false;
+        document.querySelector('.subject-label').hidden = true;
+        for (const link of $('catalog-subjects').querySelectorAll('a')) {
+          link.hidden = !Object.hasOwn(subjects, link.dataset.route.slice(0, -7));
+          if (link.dataset.route === subjectPath('/grados')) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        }
+      }
       breadcrumb(route.grade);
       route.grade ? showClasses(route.grade) : showGrades();
       if (focus && !route.item) { $('catalog-main').focus({ preventScroll: true }); window.scrollTo(0, 0); }
@@ -233,7 +265,7 @@
     const finish = () => {
       // Back closes an in-page modal; deep links return safely to the same grade.
       if (history.state?.catalogModal) history.back();
-      else navigate(`/grado/${route.grade.id}`, true);
+      else navigate(subjectPath(`/grado/${route.grade.id}`), true);
     };
     if (reducedMotion.matches) finish();
     else { dialog.classList.add('is-closing'); closeTimer = setTimeout(finish, 170); }
@@ -247,7 +279,7 @@
   });
   dialog.addEventListener('close', () => {
     const route = currentRoute();
-    if (route.item) navigate(`/grado/${route.grade.id}`, true);
+    if (route.item) navigate(subjectPath(`/grado/${route.grade.id}`), true);
     document.querySelector(`.open-parts[data-route="${restoreRoute}"]`)?.focus({ preventScroll: true });
   });
   document.addEventListener('click', event => {

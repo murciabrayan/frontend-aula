@@ -354,3 +354,16 @@ main { flex: 1; padding-top: 23px; outline: none; }
 @media(prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.classes-grid.subject-classes { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:740px; }
+@media (max-width:520px) { .classes-grid.subject-classes { grid-template-columns:minmax(0,1fr); max-width:360px; } }
+.catalog-primary-cover { display: block; width: 72px; height: 96px; object-fit: contain; margin-inline: auto; filter: drop-shadow(0 5px 5px #244c3c32); }
+
+.catalog-subjects { display:flex; flex-wrap:wrap; gap:4px; padding:4px; border:1px solid #e2d8ba; border-radius:18px; background:#faf4e4; }
+.catalog-subjects[hidden],.subject-label[hidden] { display:none; }
+.catalog-subjects a { display:grid; place-content:center; min-height:42px; padding:5px clamp(8px,1.2vw,16px); border-radius:13px; color:#304c3d; font-weight:900; text-decoration:none; }
+.catalog-subjects a[aria-current="true"] { background:#355d4b; color:#fff; }
+.catalog-subjects a:not([aria-current]):hover { background:#f0e0bc; }
+.catalog-subjects a[hidden] { display: none; }
+
+.annual-cover-art { max-width: min(36vw,150px); max-height: 135px; object-fit: contain; }

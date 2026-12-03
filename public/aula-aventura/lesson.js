@@ -2,6 +2,7 @@
 (async () => {
   if (document.documentElement.classList.contains('aula-auth-pending') && !await window.AulaTeacherAccess) return;
   const $ = id => document.getElementById(id), root = $('adventure');
+  if (!window.ComputerClass?.parts) return;
   const content = window.FirstGradeCurriculum?.supplement(window.ComputerClass) || window.ComputerClass, games = window.ClassGames;
   document.querySelectorAll('#class-guide ol > li').forEach((item, index) => {
     const part = content.parts[index];
@@ -74,7 +75,8 @@
       const desktop = mode === 'lesson' ? current().demo : mode === 'challenge' ? current().game : '';
       root.classList.toggle('desktop-class', desktop?.startsWith('desktop-') || false);
     }
-    $('share-final').hidden=true;
+    const shareFinal = $('share-final');
+    if (shareFinal) shareFinal.hidden = true;
     $('start-class-activity').hidden=true;$('activity-choice-note').hidden=true;
     stepController?.abort();stepController=new AbortController();state.mode=mode;root.dataset.mode=mode;
     ['intro','lesson-view','activity-view','lesson-footer','finish'].forEach(id=>$(id).hidden=true);
@@ -86,7 +88,7 @@
   }
   function navigation() {
     $('part-navigation').innerHTML=content.parts.map((part,index)=>{
-      const done=part.steps.every(step=>step.game?completed.has(step.id):seen.has(step.id));
+      const done=part.steps.every(step=>step.optional||(step.game?completed.has(step.id):seen.has(step.id)));
       return `<button type="button" class="part-tab ${done?'is-reviewed':''}" data-part="${part.id}" ${state.active===part.id?'aria-current="step"':''} aria-label="Parte ${index+1}: ${part.name}${done?', revisada':''}"><span>${done?'✓':String(index+1).padStart(2,'0')}</span>${part.short}</button>`;
     }).join('');
   }
@@ -94,13 +96,25 @@
     const part=content.parts[state.part],step=current(),last=state.step===part.steps.length-1;
     $('previous-step').disabled=false;
     $('step-counter').textContent=`${state.step+1} de ${part.steps.length}`;
-    $('next-step').disabled=!!step.game&&!completed.has(step.id);
-    $('next-step').textContent=step.game&&!completed.has(step.id)?'Termina el reto para continuar':state.part===content.parts.length-1&&last?'Cerrar la clase →':last?'Siguiente parte →':'Continuar →';
+    const unfinished=!!step.game&&!completed.has(step.id);
+    $('next-step').disabled=unfinished&&!step.optional;
+    $('next-step').textContent=unfinished?(step.optional?'Omitir reto extra':'Termina el reto para continuar'):state.part===content.parts.length-1&&last?'Cerrar la clase →':last?'Siguiente parte →':'Continuar →';
     $('next-step').setAttribute('aria-describedby','lesson-feedback');
-    const boundary=!step.game&&!!part.steps[state.step+1]?.game,definition=window.ClassPartActivity(meta.slug,part.id),available=!!definition&&!step.game&&(boundary||last);
+    const following=part.steps[state.step+1];
+    const beforePractice=!step.game&&!!following?.game;
+    const boundary=beforePractice&&!following.earlyPractice,definition=window.ClassPartActivity(meta.slug,part.id),available=!!definition&&!step.game&&(boundary||last);
     $('start-class-activity').hidden=!available;$('activity-choice-note').hidden=!available;
-    if(available){$('start-class-activity').href=`docente?crear=${encodeURIComponent(definition.lesson)}`;$('start-class-activity').setAttribute('aria-label',`Iniciar actividad: ${part.name}; abre el panel docente en otra pestaña`);$('activity-choice-note').textContent=boundary?'Explicación terminada. Ve los ejercicios con el grupo o inicia la actividad para compartir el enlace.':`Iniciar actividad abre el enlace y el seguimiento de ${part.name.toLocaleLowerCase('es')}.`;}
+    if(available){
+      $('start-class-activity').href=`docente?crear=${encodeURIComponent(definition.lesson)}`;
+      $('start-class-activity').setAttribute('aria-label',`Iniciar actividad: ${part.name}; abre el panel docente en otra pestaña`);
+      let note=`Iniciar actividad abre el enlace y el seguimiento de ${part.name.toLocaleLowerCase('es')}.`;
+      if(boundary)note=step.demo==='robotics-build'
+        ?'Cuando comprueben el montaje, pueden probarlo en los ejercicios o compartir la actividad con el grupo.'
+        :'Explicación terminada. Ve los ejercicios con el grupo o inicia la actividad para compartir el enlace.';
+      $('activity-choice-note').textContent=note;
+    }
     if(boundary)$('next-step').textContent='Ver ejercicios →';
+    if(beforePractice&&following.earlyPractice)$('next-step').textContent='Practicar →';
     $('restart-practice').hidden=!step.game;
   }
   function showStep(partIndex,stepIndex=0,focus=true) {
@@ -112,12 +126,20 @@
     navigation();updateNext();
     const params=new URLSearchParams({parte:part.id,paso:step.id});if(isMultiClassPage())params.set('clase',meta.slug);if(state.extended)params.set('ruta','ampliada');history.replaceState(null,'',`${location.pathname}?${params}`);
     document.title=`${part.name} · ${meta.title}`;
-    $('lesson-feedback').textContent=step.game?'Completa el reto de arriba. Cuando lo logres, se activará el botón para continuar.':`Ahora: ${step.prompt}`;
+    $('lesson-feedback').textContent=step.game?(step.optional?'Puedes intentar el reto extra o seguir con la siguiente parte.':'Completa el reto de arriba. Cuando lo logres, se activará el botón para continuar.'):`Ahora: ${step.prompt}`;
     $('activity-feedback').textContent='';$('activity-feedback').className='activity-feedback';
     if(step.game){
-      $('challenge-counter').textContent=`${part.id==='repaso'?'ACTIVIDAD FINAL':'ACTIVIDAD'} · ${part.name.toUpperCase()}`;
+      const section = root.classList.contains('second-grade-class') ? `PARTE ${partIndex + 1}` : part.id === 'repaso' ? 'ACTIVIDAD FINAL' : 'ACTIVIDAD';
+      $('challenge-counter').textContent = `${section} · ${part.name.toUpperCase()}`;
       $('activity-title').textContent=step.title;$('activity-instruction').textContent=step.instruction;
-      activityStates.has(step.id)||activityStates.set(step.id,{});
+      const previous=activityStates.get(step.resumeProgram)?.children?.[0];
+      const saved=previous?.done&&previous.programs?{programs:previous.programs,design:previous.design,makey:previous.makey}:null;
+      const signature=saved?JSON.stringify(saved):null;
+      const currentRun=activityStates.get(step.id);
+      if(!currentRun||(signature&&currentRun.sourceProgram!==signature)){
+        if(completed.delete(step.id)){navigation();updateNext();}
+        activityStates.set(step.id,saved?{sourceProgram:signature,children:{0:structuredClone(saved)}}:{});
+      }
       games.mount(step.game,$('activity-board'),{
         store:activityStates.get(step.id),extended:state.extended,signal:signal(),paused,feedback,celebrate,sound:chime,isSoundEnabled:()=>sound,
         restart:()=>{activityStates.delete(step.id);completed.delete(step.id);showStep(state.part,state.step,false);},
@@ -136,16 +158,39 @@
     }else{
       $('story-eyebrow').textContent=`PARTE ${partIndex+1} · EXPLICACIÓN ${part.steps.slice(0,stepIndex+1).filter(item=>!item.game).length}`;
       $('story-title').textContent=step.title;$('story-description').innerHTML=step.body.map(text=>`<p>${text}</p>`).join('');$('scene-prompt').textContent=step.prompt;
+      if (step.links?.length) {
+        const resources = document.createElement('ul');
+        resources.className = 'lesson-resources';
+        for (const [label, href] of step.links) {
+          const item = document.createElement('li'), anchor = document.createElement('a');
+          anchor.textContent = label;
+          anchor.href = href;
+          anchor.target = '_blank';
+          anchor.rel = 'noopener noreferrer';
+          item.append(anchor);
+          resources.append(item);
+        }
+        $('story-description').append(resources);
+      }
       if(focus)$('story-title').focus({preventScroll:true});
       renderDemo(step);
     }
     renderer.setMood('wave');renderer.measure();animateScreen(state.mode);
     if(focus&&matchMedia('(max-width:760px)').matches)window.scrollTo({top:0,behavior:'instant'});
   }
-  function nextStep(){const part=content.parts[state.part];if(current().game&&!completed.has(current().id))return;if(state.step+1<part.steps.length)showStep(state.part,state.step+1);else if(state.part+1<content.parts.length)showStep(state.part+1,0);else finishClass();}
+  function nextStep(){const part=content.parts[state.part];if(current().game&&!current().optional&&!completed.has(current().id))return;if(state.step+1<part.steps.length)showStep(state.part,state.step+1);else if(state.part+1<content.parts.length)showStep(state.part+1,0);else finishClass();}
   function previousStep(){if(state.step>0)showStep(state.part,state.step-1);else if(state.part>0)showStep(state.part-1,content.parts[state.part-1].steps.length-1);else showIntro();}
   function showIntro(){state.active=null;root.dataset.active='';root.dataset.scene='';setMode('intro');navigation();renderer.measure();renderer.setMood('wave');const params=new URLSearchParams();if(isMultiClassPage())params.set('clase',meta.slug);if(state.extended)params.set('ruta','ampliada');history.replaceState(null,'',location.pathname+(params.size?`?${params}`:''));document.querySelector(`[name="pace"][value="${state.extended?'extended':'base'}"]`).checked=true;document.title=`${meta.title} · ${meta.ordinal} clase`;}
-  function finishClass(){setMode('finish');$('finish-activity').href='docente?crear='+encodeURIComponent(meta.slug);state.active=null;root.dataset.active='';navigation();$('class-summary').textContent=`Recorrido de esta página: ${completed.size} de ${content.parts.flatMap(part=>part.steps).filter(step=>step.game).length} prácticas completadas. Podemos volver a las partes que necesitemos.`;renderer.measure();celebrate();}
+  function finishClass(){
+    setMode('finish');
+    const finishActivity = $('finish-activity');
+    finishActivity.href = 'docente?crear='+encodeURIComponent(meta.slug);
+    state.active=null;root.dataset.active='';navigation();
+    const practices=content.parts.flatMap(part=>part.steps).filter(step=>step.game&&!step.optional);
+    const finished=practices.filter(step=>completed.has(step.id)).length;
+    $('class-summary').textContent=`Recorrido de esta página: ${finished} de ${practices.length} prácticas completadas. Podemos volver a las partes que necesitemos.`;
+    renderer.measure();celebrate();
+  }
   function monitorHTML(mode='image',still=false,power=true,animal='rabbit'){
     const display=mode==='word'?'<span class="screen-word">SOL</span>':mode==='animation'?games.animated(animal):games.picture('sun');
     return `<div class="monitor-shell"><span class="device-art art-monitor" aria-hidden="true"></span><div class="monitor-view ${power?'':'is-off'} ${still?'is-still':''}">${display}</div><button type="button" class="screen-power" aria-label="Encender o apagar el monitor del dibujo" aria-pressed="${power}">Encender</button></div>`;
@@ -197,17 +242,19 @@
       window.FirstGradeExercises.renderDemo(step, demo);
       return;
     }
+    if(step.demo === 'primary-body-study'){window.PrimaryLessons.render(demo,{signal:signal()});return;}
     if(step.demo?.startsWith('explorer-')){
       window.ExplorerLessons.render(step,demo,{store,signal:signal(),paused,feedback,celebrate,sound:chime,confirm:showSuccess});
       return;
     }
+    if(step.demo?.startsWith('robotics-')){window.RoboticsFirstLessons.render(step,demo,{store,signal:signal()});return;}
       if(step.demo?.startsWith('second-grade-')){window.SecondGradeLessons.render(step,demo,{store,signal:signal(),paused,feedback,celebrate,sound:chime});return;}
-    if(step.demo?.startsWith('first-path-')){window.FirstPathLessons.render(step,demo,{store,signal:signal(),paused,feedback,celebrate,sound:chime});return;}
+    if(step.demo?.startsWith('first-path-')){window.FirstPathLessons.render(step,demo,{store,signal:signal(),paused,feedback,celebrate,confirm:showSuccess,sound:chime});return;}
     if(step.demo?.startsWith('project-')){window.ProjectLessons.render(step,demo,{store,signal:signal(),paused,feedback,celebrate,sound:chime});return;}
     if(step.demo?.startsWith('programming-')){window.ProgrammingFirstLessons.render(step,demo,{store,signal:signal(),paused,feedback,celebrate,sound:chime});return;}
     if(step.demo?.startsWith('technology-')){window.TechnologyLessons.render(step,demo,{store,signal:signal(),paused,feedback,celebrate,sound:chime});return;}
     if(step.demo?.startsWith('sequence-')){window.SequenceLessons.render(step,demo,{store,signal:signal(),paused,feedback,celebrate,sound:chime});return;}
-    if(step.demo?.startsWith('desktop-')){window.DesktopLessons.render(step,demo,{store,signal:signal(),paused,feedback,celebrate,sound:chime,isSoundEnabled:()=>sound});return;}
+    if(step.demo?.startsWith('desktop-')){window.DesktopLessons.render(step,demo,{store,signal:signal(),paused,feedback,celebrate,confirm:showSuccess,sound:chime,isSoundEnabled:()=>sound});return;}
     if(['screen','screen-anatomy','screen-motion'].includes(step.demo)){renderScreen(step,store);return;}
     if(step.demo==='pointer'){renderPointer(store);return;}
     if(step.demo==='mouse-anatomy'){renderMouseAnatomy(store);return;}

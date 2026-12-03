@@ -10,9 +10,14 @@
     const base=location.pathname.slice(0,location.pathname.lastIndexOf('/')+1);
     const allowed=new Set(['grados','exploradores','leccion','escritorio','instrucciones','tecnologia','programacion-flechas','continuacion-primero','continuacion-segundo','continuacion-tercero','proyecto']);
     if(raw){
-      const target=new URL(raw,location.href),relative=target.pathname.startsWith(base)?target.pathname.slice(base.length).replace(/\.html$/,''):'';
+      let target;
+      try { target = new URL(raw, location.href); } catch { location.replace('grados'); return true; }
+      const relative=target.pathname.startsWith(base)?target.pathname.slice(base.length).replace(/\.html$/,''):'';
       const catalog=/^grado\/[1-5](?:\/clase\/[a-z0-9-]+)?\/?$/.test(relative);
-      if(target.origin===location.origin&&target.pathname.startsWith(base)&&(allowed.has(relative)||catalog)){location.replace(target.href.replace(/\.html(?=[?#]|$)/,''));return true;}
+      const subjectCatalog = /^robotica\/(?:grados|grado\/[1-5](?:\/clase\/[a-z0-9-]+)?)\/?$/.test(relative) ||
+        /^biologia\/grado\/1(?:\/clase\/[a-z0-9-]+)?\/?$/.test(relative);
+      const workshop = ['robotica-primero', 'taller-primero'].includes(relative);
+      if(target.origin===location.origin&&target.pathname.startsWith(base)&&(allowed.has(relative)||catalog||subjectCatalog||workshop)){location.replace(target.href.replace(/\.html(?=[?#]|$)/,''));return true;}
     }
     const explicitSessions=params.get('panel')==='sesiones'||params.has('crear')||/^[a-f0-9-]{36}$/.test(location.hash.slice(1));
     if(explicitSessions)return false;
@@ -24,7 +29,7 @@
     const select = $('session-lesson');
     if (select.options.length) return;
     const published = window.PublishedClassActivities();
-    const {grades, releasedGrades} = window.ClassroomCatalog;
+    const {grades, releasedGrades, roboticsGrades, biologyGrades} = window.ClassroomCatalog;
     const finalOptions = document.createElement('optgroup');
     finalOptions.label = 'Actividades finales';
     select.append(finalOptions);
@@ -43,6 +48,13 @@
     for (const grade of grades.filter(grade => releasedGrades.includes(grade.id))) {
       grade.classes.filter(item => item.available).forEach(item => addActivities(item, grade.name));
     }
+    for (const grade of roboticsGrades.filter(grade => releasedGrades.includes(grade.id))) {
+      grade.classes.filter(item => item.available).forEach(item => addActivities(item, grade.name));
+    }
+    const requested = new URLSearchParams(location.search).get('crear');
+    const biologyClass = biologyGrades[0].classes.find(item => item.id === requested ||
+      published.some(activity => activity.lesson === requested && activity.parentLesson === item.id));
+    if (biologyClass) addActivities(biologyClass, 'Primero');
     addActivities({ id: 'escritorio', title: 'El escritorio y sus iconos' }, 'Primero');
   }
   function notice(text='',error=false){
@@ -70,7 +82,7 @@
     const definition=window.PublishedClassActivities().find(value=>value.lesson===$('session-lesson').value);
     $('activity-preview-title').textContent=definition?.preview.title||'Actividad final de la clase';
     $('activity-preview-challenges').innerHTML=(definition?.preview.challenges||[]).map((title,index)=>`<li><span>${index+1}</span>${escape(title)}</li>`).join('');
-    $('activity-preview-note').textContent=definition?.part?`Ejercicios de esta parte: ingresan con su nombre, sin cuenta. El avance depende de los ${definition.stations.length} desafíos completados.`:'Solo el taller final: ingresan con su nombre, sin cuenta. Cada desafío completado suma un 25 % al seguimiento.';
+    $('activity-preview-note').textContent=definition?.part?`Ejercicios de esta parte: ingresan con su nombre, sin cuenta. El avance depende de los ${definition.stations.length} desafíos completados.`:'Taller final: ingresan con su nombre, sin cuenta. El avance depende de los desafíos completados.';
   }
   function openCreate(){$('create-session-error').hidden=true;updateActivityPreview();if(!$('create-session').open)$('create-session').showModal();requestAnimationFrame(()=>$('session-group').focus());}
   function confirmAction(kind){

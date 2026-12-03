@@ -1,0 +1,301 @@
+.robot-game { width:min(100%, 760px); margin:auto; color:#224237; text-align:center; font-size:clamp(1rem,1.5vw,1.25rem); }
+.robot-game .g2-task { font-size:clamp(1.1rem,1.9vw,1.6rem); }
+.robot-game button { font:inherit; font-weight:900; color:#254439; cursor:pointer; }
+.robot-game button:disabled { cursor:default; }
+.robot-game button:focus-visible { outline:3px solid #266490; outline-offset:3px; }
+.robot-game [hidden] { display:none; }
+.robot-feedback { display:grid; place-content:center; min-height:2em; margin:8px 0 0; font-weight:800; }
+.robot-main, .robot-controls button, .robot-game [data-piece], .robot-game [data-slot], .robot-game [data-port], .robot-sound-pads button {
+  min-height:48px; border:2px solid #aec9f1; border-radius:16px; padding:8px; background:#fff9ed;
+  box-shadow:0 3px 0 #638ecf; transition:background .18s, border-color .18s, translate .18s;
+}
+.robot-game button:not(:disabled):hover { background:#dae8fc; border-color:#315791; }
+.robot-game button:not(:disabled):active { translate:0 3px; box-shadow:none; }
+.robot-game button[aria-pressed="true"], .robot-main { border-color:#315791; background:#dae8fc; }
+.robot-game button:disabled:not([data-slot]) { opacity:.65; }
+.robot-main { padding-inline:18px; }
+.robot-game kbd { display:inline-grid; place-content:center; min-width:1.5em; min-height:1.4em; border:1px solid #b89858; border-radius:7px; background:#fff7df; font:900 1.4em/1 system-ui,sans-serif; }
+.robot-assembly, .robot-circuit, .robot-switch, .robot-habitat, .robot-timed-scene {
+  padding:clamp(10px,2vw,22px); border:2px solid #aec9f1; border-radius:24px;
+  background:linear-gradient(150deg,#fffaeb,#dae8fc); box-shadow:inset 0 0 30px #ffffefac;
+}
+.robot-assembly { display:grid; grid-template-columns:1fr 1fr; gap:clamp(6px,2vw,20px); }
+.robot-piece-tray,.robot-assembly-board { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
+.robot-game [data-piece],.robot-game [data-slot] { display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.17; min-width:0; min-height:62px; font-size:clamp(.85rem,1.5vw,1.2rem); }
+.robot-game [data-slot]:enabled { border-style:dashed; border-color:#926943; box-shadow:none; }
+.robot-game [data-slot]:disabled { background:#e3efce; border-color:#598348; box-shadow:none; }
+.robot-assembly .g2-art { width:clamp(28px,4.4vw,62px); }
+.robot-circuit-board { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:10px; margin-bottom:14px; border-radius:18px; background:#286052; border:2px solid #163e34; }
+.robot-game [data-port] { display:grid; justify-items:center; gap:3px; padding-inline:3px; }
+.robot-game [data-port] .g2-art { width:clamp(34px,7vw,92px); }
+.robot-game [data-port] small { font-size:.66em; }
+.robot-game [data-port][aria-pressed="true"] { background:#daebc3; border-color:#78934e; box-shadow:0 3px 0 #90ad60; }
+.robot-switch { display:grid; gap:12px; justify-items:center; }
+.robot-switch-material { position:relative; width:min(72%,240px); aspect-ratio:2.8; isolation:isolate; }
+.robot-switch-material span { position:absolute; width:96%; height:35%; inset-inline:2%; border:2px solid #bd8e3b; border-radius:12px; background:linear-gradient(160deg,#ffcc57,#fef1bd,#e4a527); box-shadow:0 4px 0 #967640; transition:transform .18s; }
+.robot-switch-material span:nth-child(2) { inset:45% 16% auto; width:68%; background:#b2cd8a; border-color:#62804a; height:32%; }
+.robot-switch-material span:last-child { top:70%; }
+.robot-switch.is-pressed .robot-switch-material span:first-child { transform:translateY(145%); z-index:1; }
+.robot-switch.is-pressed .robot-switch-material span:nth-child(2) { transform:scaleY(.4); }
+.robot-switch.is-pressed strong { color:#1d6949; }
+.robot-maze-board { position:relative; display:grid; grid-template-columns:repeat(var(--columns), minmax(0,1fr)); width:min(100%, 500px); margin:auto; padding:0; overflow:hidden; border:3px solid #6a8563; border-radius:18px; background:#d9edcb; }
+.robot-maze-board[data-land="Luna"] { background:#263d68; border-color:#8275ac; }
+.robot-tile { display:grid; place-content:center; min-width:0; aspect-ratio:1.45; border:1px solid #49674430; overflow:hidden; }
+.robot-maze-board[data-land="Luna"] .robot-tile { border-color:#9eadd857; }
+.robot-tile.tile-X { background:#365a3e; }
+.robot-maze-board[data-land="Luna"] .robot-tile.tile-X { background:#5b4b73; }
+.robot-tile.tile-M { background:#ffe294; }
+.robot-tile i { width:clamp(20px,5vw,54px); aspect-ratio:1.45; border-radius:32% 66% 18% 28%; background:linear-gradient(140deg,#a5a19e,#5e6161); box-shadow:2px 3px 0 #25282647; }
+.robot-maze-board .g2-art { width:clamp(31px,5vw,72px); }
+.robot-tile[data-collected] .g2-art { visibility:hidden; }
+.robot-tile[data-collected] .g2-symbol { visibility:hidden; }
+.robot-tile .g2-symbol { font-size:clamp(1.1rem,3.5vw,1.8rem); }
+.robot-traveller { position:absolute; top:0; left:0; display:grid; place-content:center; pointer-events:none; width:calc(100% / var(--columns)); height:calc(100% / var(--rows)); transform:translate(calc(var(--x)*100%),calc(var(--y)*100%)); transition:transform .15s ease-out; filter:drop-shadow(0 4px 3px #25334088); }
+.robot-controls { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.robot-controls button { min-width:52px; }
+.robot-pattern,.robot-sound-pads,.robot-timed-buttons { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.robot-pattern { margin-bottom:12px; }
+.robot-pattern>span { display:grid; justify-items:center; gap:3px; min-width:60px; padding:6px; border:2px solid #d6c195; border-radius:12px; background:#fff8e8; font-size:.84em; }
+.robot-pattern .is-next { border-color:#926422; background:#ffe1a0; box-shadow:0 0 0 2px #ecbb4d67; }
+.robot-pattern .is-played { border-color:#5b8651; background:#daecd0; }
+.robot-sound-pads button { display:grid; justify-items:center; align-content:center; gap:4px; flex:0 1 min(34%,185px); }
+.robot-sound-pads .g2-art { width:clamp(40px,9vw,116px); }
+.robot-game button.is-playing { border-color:#315791; background:#dae8fc; }
+.robot-game button.is-playing .g2-art { animation:robot-dance .45s ease-out; }
+.robot-game [data-start-pattern] { margin-top:12px; }
+.robot-game.savanna,.robot-habitat.savanna { background:linear-gradient(#ffefbd,#f9dc88); }
+.robot-game.forest,.robot-habitat.forest { background:linear-gradient(#dcf3d7,#9dd5a9); }
+.robot-game.savanna { padding:10px; border-radius:20px; }
+.robot-habitat h2 { margin:3px 0 8px; }
+.robot-wheel { display:grid; place-items:center; width:clamp(62px,14vw,118px); aspect-ratio:1; margin:0 auto 10px; border-radius:50%; border:5px solid #845524; outline:1px solid #cf9c5b; background:conic-gradient(#f5cc62 0 60deg,#9ac877 60deg 120deg,#86bac4 120deg 180deg,#f5cc62 180deg 240deg,#9ac877 240deg 300deg,#86bac4 300deg); }
+.robot-wheel span { width:27%; aspect-ratio:1; border-radius:50%; background:#fff1c9; border:4px solid #bd9256; }
+.robot-wheel.is-turned { animation:robot-turn .65s cubic-bezier(.2,.7,.25,1); }
+.robot-score { display:block; font-weight:900; }
+.robot-track { position:relative; height:clamp(118px,19vw,192px); margin-block:8px 12px; overflow:hidden; border-radius:14px; background:linear-gradient(#e4f2eb 0 72%,#c2d598 72% 77%,#8cb773 77%); --position:0; }
+.hoop-game .robot-track { background:linear-gradient(#cee7f0 0 75%,#e7c18b 75% 93%,#bc9165 93%); }
+.robot-mark { position:absolute; inset:12% 20% 11% 54%; border:2px dashed #a67325; border-radius:12px; background:#ffdc775b; }
+.robot-track.is-ready .robot-mark { background:#ffd969ad; border-style:solid; }
+.robot-moving,.robot-player { position:absolute; display:block; bottom:10%; width:clamp(47px,9vw,114px); pointer-events:none; }
+.robot-player { right:5%; }
+.robot-moving { left:calc(100% * var(--position)); transform:translateX(clamp(-50px,-4vw,-18px)); }
+.robot-moving .g2-art,.robot-player .g2-art { width:100%; }
+.robot-moving .g2-art { scale:.66; transform-origin:bottom; }
+.jump-game .robot-track.is-action .robot-player { animation:robot-jump .62s cubic-bezier(.24,.5,.5,1); }
+.hoop-game .robot-track.is-action .robot-moving { animation:robot-shot .63s ease-in-out forwards; }
+.robotics-first-class .part-navigation button { font-size:clamp(.75rem,1.1vw,.98rem); }
+.robot-orchard-court,.robot-flight-sky { position:relative; width:min(100%,520px); height:clamp(170px,27vw,220px); margin:10px auto; overflow:hidden; border:2px solid #75945c; border-radius:20px; }
+.robot-orchard-court { background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#56784f55 calc(25% - 1px) 25%),linear-gradient(#dcecc7 0 70%,#a9c77b 70%); }
+.robot-fruit,.robot-basket { position:absolute; width:25%; display:grid; place-items:center; }
+.robot-fruit { left:calc(25% * var(--fruit-column)); top:57%; animation:robot-drop 1s ease-in both; }
+.robot-basket { left:calc(25% * var(--basket-column)); bottom:2%; transition:left .15s ease-out; }
+.robot-fruit .g2-art,.robot-basket .g2-art { width:clamp(42px,8vw,74px); }
+.robot-flight-sky { background:#2b3865; border-color:#8478af; --rock-distance:0; }
+.robot-flight-sky::after { position:absolute; right:calc(6% + var(--rock-distance)*43%); width:36%; height:48%; border:3px solid #b6a4c5; border-radius:16% 28% 19% 30%; background:#796889; content:""; }
+.robot-flight-zone[data-gap="up"] .robot-flight-sky::after { bottom:-5%; }
+.robot-flight-zone[data-gap="down"] .robot-flight-sky::after { top:-5%; }
+.robot-flight-hole { position:absolute; right:calc(4% + var(--rock-distance)*43%); width:40%; height:40%; display:grid; place-items:center; border:2px dashed #f8d479; border-radius:14px; padding:3px; color:#fff0ab; font-weight:900; }
+.robot-flight-zone[data-gap="up"] .robot-flight-hole { top:6%; }
+.robot-flight-zone[data-gap="down"] .robot-flight-hole { bottom:6%; }
+.robot-flight-craft { position:absolute; z-index:1; bottom:4%; left:10%; transition:bottom .19s ease, left .35s .12s ease; }
+.robot-flight-craft .g2-art { width:clamp(52px,10vw,84px); }
+.robot-flight-sky.is-high .robot-flight-craft { bottom:54%; }
+.robot-meteor-sky { position:relative; overflow:hidden; width:min(100%,520px); height:clamp(130px,23vw,190px); margin:7px auto; border-radius:19px; border:2px solid #8f84b1; color:#ffe2a5; background:#24355f; --meteor-progress:0; }
+.robot-meteor-craft { position:absolute; display:grid; place-content:center; left:8%; bottom:4%; width:24%; height:80%; }
+.robot-meteor-craft .g2-art { width:clamp(52px,9vw,90px); }
+.robot-meteor-rock { position:absolute; right:calc(1% + 50%*var(--meteor-progress)); top:39%; width:clamp(35px,8vw,82px); height:40%; border:3px solid #b4a8b8; border-radius:48% 30% 40% 16%; background:#7e6f89; rotate:calc(var(--meteor-progress)*110deg); }
+.robot-meteor-sky>strong { position:absolute; top:9px; left:32%; right:32%; }
+.robot-meteor-sky kbd { color:#3d342e; }
+.robot-meteor-round progress { width:min(80%,440px); accent-color:#8b63a9; }
+.robot-meteor-round [data-meteor-start],.robot-flight-zone [data-flight-start] { margin-top:9px; }
+.robot-meteor-sky.is-dodging .robot-meteor-craft { animation:robot-meteor-dodge .52s ease-out; }
+@keyframes robot-meteor-dodge { 42% { translate:9px -18px; rotate:-12deg; } }
+.motion-reduced .robot-meteor-sky,.motion-reduced .robot-flight-sky,.reduce-motion .robot-meteor-sky,.reduce-motion .robot-flight-sky { --meteor-progress:0!important; --rock-distance:0!important; }
+@media (prefers-reduced-motion:reduce) { .robot-meteor-sky,.robot-flight-sky { --meteor-progress:0!important; --rock-distance:0!important; } }
+@keyframes robot-drop { from { top:0; } to { top:57%; } }
+@keyframes robot-turn { from { transform:rotate(-450deg); } to { transform:rotate(0); } }
+@keyframes robot-dance { 40% { transform:translateY(-8px) rotate(-10deg) scale(1.08); } 70% { transform:rotate(7deg); } }
+@keyframes robot-jump { 48% { transform:translate(-45%,-72%) rotate(-9deg); } }
+@keyframes robot-shot { 30% { transform:translate(28%,-123%) rotate(45deg); } 65% { transform:translate(92%,-94%) rotate(130deg); } to { transform:translate(115%,14%) rotate(185deg); opacity:.65; } }
+@media (max-width:480px) {
+  .robot-game [data-slot],.robot-game [data-piece] { padding:5px; }
+  .robot-piece-tray,.robot-assembly-board { gap:5px; }
+  .robot-assembly { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:7px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .robot-game *, .robot-game *::before { animation-duration:.01ms!important; transition-duration:.01ms!important; }
+}
+
+.aula-drawing,.robot-workshop { width:min(100%,700px); margin:auto; text-align:center; color:#264638; }
+.aula-drawing { padding:clamp(8px,1vw,15px); border:2px solid #b7cb9e; border-radius:22px; background:#edf4de; }
+.aula-drawing-tools,.aula-drawing-group,.aula-drawing-actions,.aula-drawing-swatches,.robot-port-items,.robot-build-steps,.robot-build-actions {
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px;
+}
+.aula-drawing-tools { gap:10px 14px; margin-bottom:10px; }
+.aula-drawing button,.aula-drawing select,.robot-workshop button {
+  min-height:44px; padding:7px 13px; border:2px solid #b7c6a5; border-radius:12px; background:#fffdf4;
+  color:#274638; font:inherit; font-weight:850; cursor:pointer;
+}
+.aula-drawing button:disabled,.robot-workshop button:disabled { opacity:.55; cursor:default; }
+.aula-drawing button:focus-visible,.aula-drawing canvas:focus-visible,.robot-workshop button:focus-visible { outline:3px solid #276a96; outline-offset:3px; }
+.aula-drawing button[aria-pressed=true],.robot-workshop button[aria-pressed=true] { background:#dae8fc; border-color:#315791; }
+.aula-drawing-swatches button[data-color] {
+  min-height:42px; width:42px; padding:0; border:3px solid #fff; border-radius:50%; background:var(--swatch); box-shadow:0 0 0 1px #718673;
+}
+.aula-drawing-swatches button[aria-pressed=true] { box-shadow:0 0 0 3px #294b3f; }
+.aula-drawing-size { display:flex; align-items:center; gap:6px; font-weight:850; }
+.aula-drawing-paper { display:block; width:100%; height:auto; aspect-ratio:900/460; border:1px solid #9faf93; border-radius:10px; background:#fff; touch-action:none; cursor:crosshair; }
+.aula-drawing-actions { margin-top:10px; }
+.aula-drawing button.aula-drawing-save { background:#2e5d49; color:#fff; border-color:#234c3a; }
+.aula-drawing-status { margin:6px 0 0; font-size:.9rem; }
+.aula-drawing-status:empty { display:none; }
+.robot-port-items,.robot-build-steps { margin-bottom:10px; }
+.robot-real-photo { width:min(100%,455px); margin:0 auto; }
+.robot-real-photo>div { position:relative; overflow:hidden; border:2px solid #aaad8c; border-radius:18px; background:#fff; }
+.robot-real-photo img { display:block; width:100%; height:auto; }
+.robot-real-photo figcaption { margin:4px 0; text-align:right; font-size:.76rem; color:#4b5f51; }
+.robot-real-photo a { color:inherit; }
+.robot-photo-marker {
+  position:absolute; inset:var(--y) auto auto var(--x); translate:-50% -50%;
+  width:clamp(20px,4vw,55px); aspect-ratio:1; border:4px solid #ffdb6c;
+  border-radius:50%; box-shadow:0 0 0 2px #173e31,0 0 0 9px #f8cd4873; animation:robot-point-in .38s ease-out;
+}
+.robot-workshop-note,.robot-build-instruction { margin:10px 0; padding:10px 13px; border-radius:13px; border:1px solid #d6c394; background:#fff5db; font-size:clamp(1rem,1.48vw,1.2rem); line-height:1.38; }
+.robot-build-instruction { text-align:left; }
+.robot-build-instruction strong { display:block; font-size:1.15em; }
+.robot-build-instruction p { margin:4px 0 0; }
+.robot-build-steps button { min-width:46px; padding:5px; }
+.robot-build-steps .is-finished { background:#d9eec9; }
+.robot-build-actions button[data-build-next]:enabled { color:#fff; background:#315d49; border-color:#224e3a; }
+.robot-build-flow .robot-real-photo { width:min(100%,360px); }
+.robot-build-visual { display:grid; justify-items:center; min-height:110px; }
+.robot-build-visual>* { animation:robot-point-in .32s ease-out; }
+.robot-build-check { display:grid; justify-items:center; padding:10px; }
+.robot-build-check .g2-art { width:104px; }
+.robot-cardboard-model { width:216px; height:168px; position:relative; }
+.cardboard-body,.cardboard-head,.cardboard-arms,.cardboard-legs {
+  position:absolute; display:grid; place-items:center; border:2px solid #96612d; border-radius:8px;
+  background:repeating-linear-gradient(90deg,#e9bd83 0 3px,#e8b979 3px 6px); color:#53371d; font-weight:900;
+}
+.cardboard-body { width:90px; height:76px; top:58px; left:65px; z-index:1; box-shadow:inset -7px -5px 0 #b9854f4d; }
+.cardboard-head { left:4px; top:16px; width:60px; height:46px; z-index:1; }
+.cardboard-head.is-attached { left:80px; }
+.cardboard-arms { top:74px; left:35px; width:149px; height:28px; rotate:-6deg; }
+.cardboard-legs { width:68px; top:121px; left:75px; height:43px; background:none; border-block:0; border-inline-width:20px; border-radius:4px; border-color:#9a6535; }
+.robot-mando { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; }
+.mando-surface { min-width:160px; min-height:142px; padding:7px; display:grid; grid-template-columns:repeat(4,1fr); align-items:center; gap:4px; border:2px solid #ad7940; border-radius:8px; background:#dbb781; }
+.mando-size { grid-column:1/-1; color:#593e23; font-weight:900; }
+.mando-arrow { display:grid; place-content:center; min-height:42px; border:1px solid #686d6d; border-radius:8px; background:linear-gradient(135deg,#b1b9b8,#f5f8f8,#bec5c6); font-size:1.45rem; color:#28443d; }
+.mando-feet { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+.mando-feet span { width:44px; height:50px; justify-self:center; border-radius:8px; background:linear-gradient(45deg,#979ea3,#f6f8fa,#b9c0c5); border:2px solid #788286; }
+.mando-feet strong,.mando-feet small { grid-column:1/-1; }
+.robot-foam { display:flex; justify-content:center; flex-wrap:wrap; gap:16px; }
+.foam-sheet { display:grid; place-items:center; position:relative; width:112px; height:112px; border:2px solid #5a7956; border-radius:7px; background:#c7e1ae; box-shadow:0 4px 0 #92af7a; }
+.foam-sheet strong { align-self:start; margin-top:5px; }
+.foam-foil { position:absolute; display:block; width:41px; aspect-ratio:1; border-radius:50%; background:linear-gradient(110deg,#b5bebe,#f8fafb,#b9c6c7); border:2px solid #747d81; }
+.foam-strip { position:absolute; left:0; width:39px; height:9px; background:#e8f0f2; border:1px solid #747d81; }
+.foam-sheet:nth-child(2) .foam-strip { left:auto; right:0; }
+.robot-diagram-caption { margin:8px 0 0; font-weight:850; }
+@keyframes robot-point-in { from { opacity:.58; scale:.96; } to { opacity:1; scale:1; } }
+.robotics-first-class .robot-workshop,.robotics-first-class .aula-drawing { font-size:clamp(.9rem,1.2vw,1.12rem); }
+@media (max-width:550px) {
+  .aula-drawing-tools { gap:7px; }
+  .aula-drawing-swatches { gap:6px; }
+  .aula-drawing-swatches button[data-color] { min-height:35px; width:35px; }
+  .aula-drawing-paper { min-height:160px; aspect-ratio:1.45; }
+  .aula-drawing button,.robot-workshop button { padding-inline:9px; }
+}
+@media (max-width:760px) {
+  .robotics-first-class[data-mode="lesson"] .demo-stage:has(.robot-workshop, .aula-drawing),
+  .robotics-first-class[data-mode="lesson"] .demo-content:has(.robot-workshop, .aula-drawing) {
+    height:auto;
+    min-height:0;
+  }
+}
+.robot-tile { position:relative; }
+.robot-tile b { position:absolute; right:4px; bottom:3px; min-width:17px; border-radius:5px; background:#eef4db; color:#244737; font:900 .75rem/1.4 system-ui,sans-serif; }
+.robot-tile i.robot-alien { display:grid; place-items:center; aspect-ratio:1.35; border-radius:45% 45% 45% 45%; background:#a6d76b; box-shadow:0 3px 0 #203a47; }
+.robot-alien span { width:55%; height:32%; border-radius:45%; background:#334557; box-shadow:inset 2px 1px 0 #eff9aa; }
+.robot-portal { position:absolute; right:2%; bottom:10%; height:62%; aspect-ratio:.54; border:5px solid #7868a9; border-radius:50% 50% 25% 25%; background:radial-gradient(ellipse,#fceac3,#bf9eeb 60%,#8a6bb7); box-shadow:0 0 14px #835cc9; }
+.jump-game .robot-player { z-index:1; transition:translate .3s; }
+.robot-device-pick { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:0 0 12px; }
+.robot-device-pick button { display:grid; align-content:center; justify-items:center; gap:4px; min-height:83px; padding:7px; border:2px solid #aec9f1; border-radius:14px; background:#fff9ed; font-size:clamp(.82rem,1.46vw,1.1rem); }
+.robot-device-pick button[aria-pressed=true] { background:#dae8fc; border-color:#315791; }
+.robot-device-pick .g2-art,.robot-device-pick .robot-objects { width:clamp(32px,6vw,65px); }
+.robot-button-card { display:grid; justify-items:center; gap:8px; width:min(100%,350px); margin:auto; padding:12px; border:2px solid #aec9f1; border-radius:18px; background:#f2f7ff; touch-action:pan-y; }
+.robot-button-card>.g2-art,.robot-button-card>.robot-objects { width:clamp(82px,11vw,128px); }
+.robot-objects { display:inline-block; aspect-ratio:1; background:url('assets/technology-objects-v1.png') no-repeat; background-size:400% 200%; }
+.robot-object-pencil { background-position:0 0; }.robot-object-book { background-position:100% 0; }
+.robot-object-phone { background-position:0 100%; }.robot-object-flashlight { background-position:66.666% 100%; }
+.robot-object-leaf { background-image:url('assets/technology-nature-v1.png'); background-size:200% 200%; background-position:0 0; }
+
+.robot-project-photo { width:min(100%,270px); margin:0 auto; }
+.robot-project-sheet { aspect-ratio:1; border:2px solid #c9b692; border-radius:18px; background-size:200% 200%; background-repeat:no-repeat; }
+.robot-project-sheet.sheet-makey { background-image:url('assets/robotica-montajes-makey-v1.png'); }
+.robot-project-sheet.sheet-creati { background-image:url('assets/robotica-montajes-creati-v1.png'); }
+.robot-project-sheet.cell-0 { background-position:0 0; }.robot-project-sheet.cell-1 { background-position:100% 0; }
+.robot-project-sheet.cell-2 { background-position:0 100%; }.robot-project-sheet.cell-3 { background-position:100% 100%; }
+.robot-project-photo figcaption { margin:.35em .25em 0; color:#495f51; font-size:.76rem; line-height:1.4; }
+.robot-wire-map { width:100%; padding:12px; border:2px solid #8db19d; border-radius:16px; background:#e7f0e4; text-align:left; }
+.robot-wire-map h3 { margin:0 0 10px; text-align:center; }
+.robot-wire-map ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr)); gap:7px; margin:0; padding:0; list-style:none; }
+.robot-wire-map li { display:flex; align-items:center; gap:7px; min-width:0; padding:6px; border:1px solid #aec4ac; border-radius:10px; background:#fffdf3; line-height:1.25; font-weight:850; }
+.robot-wire-map li kbd { flex:none; min-width:42px; padding:4px; border-radius:7px; background:#d8ebd7; color:#244839; text-align:center; font:900 .78em system-ui,sans-serif; }
+.robot-wire-map small { display:block; font-weight:650; font-size:.78em; }
+
+.habitat-lesson-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.robot-workshop .habitat-lesson-cards button {
+  display:grid; align-content:start; justify-items:center; gap:4px; min-width:0; padding:7px;
+  background:#fffcf1; line-height:1.25;
+}
+.habitat-lesson-cards .g2-art { width:clamp(45px,7vw,82px); border-radius:9px; }
+.habitat-lesson-cards strong { font-size:1.05em; }
+.habitat-lesson-cards span { font-size:.9em; font-weight:650; }
+.robot-workshop .habitat-lesson-cards button[aria-pressed="true"] { border-color:#55824a; background:#e5efcf; }
+.habitat-animal-example {
+  display:flex; align-items:center; justify-content:center; gap:8px; margin:8px 0 0; padding:4px 8px;
+  border:1px solid #a2bfa5; border-radius:12px; background:#edf4de; text-align:left;
+}
+.habitat-animal-example .g2-art { width:48px; }
+.habitat-animal-example small { display:block; }
+@media (max-width:540px) {
+  .habitat-lesson-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+.habitat-workshop { display:grid; gap:9px; justify-items:center; }
+.habitat-wheel-dial { position:relative; width:72px; aspect-ratio:1; border:4px solid #87613c; border-radius:50%; box-shadow:0 2px 0 #d7b37e; background:conic-gradient(#d6ba68 0 60deg,#65a873 60deg 120deg,#e4b382 120deg 180deg,#67a3bc 180deg 240deg,#a1c5d0 240deg 300deg,#8b80ad 300deg); transform:rotate(var(--rotation)); animation:habitat-roll .7s ease-out; }
+.habitat-wheel-dial::after { position:absolute; inset:38%; border:2px solid #997754; border-radius:50%; background:#fff9e0; content:""; }
+@keyframes habitat-roll { from { transform:rotate(calc(var(--rotation) - 440deg)); } }
+.habitat-wheel-result,.habitat-drawing-header { display:flex; width:100%; align-items:center; justify-content:center; gap:10px; line-height:1.3; }
+.habitat-wheel-result:has(.g2-art),.habitat-drawing-header { padding:8px; border:1px solid #a2bfa5; border-radius:13px; background:#eef5db; text-align:left; }
+.habitat-wheel-result .g2-art { width:clamp(88px,13vw,145px); border-radius:9px; }
+.habitat-wheel-result h3,.habitat-wheel-result p { margin:0 0 4px; }
+.habitat-wheel-result small { font-weight:850; }
+.habitat-workshop details { width:100%; font-size:.88em; }
+.habitat-workshop summary { padding:6px; cursor:pointer; font-weight:850; }
+.habitat-reference { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.habitat-reference>div { display:flex; align-items:center; gap:6px; padding:4px; border-radius:8px; background:#fff9e7; text-align:left; }
+.habitat-reference .g2-art,.habitat-drawing-header .g2-art { width:48px; border-radius:8px; }
+.habitat-reference small { display:block; font-weight:650; }
+.habitat-drawing-header { flex-wrap:wrap; margin-bottom:8px; }
+.habitat-drawing-header button { margin-left:auto; }
+.habitat-drawing .aula-drawing-paper { max-height:245px; }
+
+.robot-sound-pads:has([data-sound]) { display:grid; grid-template-columns:repeat(var(--pads), minmax(0,1fr)); }
+.music .robot-sound-pads .g2-art { width:clamp(37px,6vw,74px); }
+.savanna .robot-sound-pads .g2-art { width:clamp(43px,7vw,85px); border-radius:9px; }
+.robot-sound-pads button[data-sound] { min-width:0; display:grid; gap:6px; }
+.robot-sound-pads button[data-sound]>span:last-child { display:grid; justify-items:center; gap:4px; font-size:clamp(.8rem,1.5vw,1.05rem); }
+.robot-pattern kbd[title=Clic],.robot-sound-pads kbd[title=Clic] { font-size:1em; padding:3px 5px; }
+.robot-rhythm-score { font-size:1rem; font-weight:900; margin:4px 0; }
+.robot-rhythm-cue { display:flex; min-height:52px; justify-content:center; align-items:center; gap:7px; margin:6px auto; padding:8px 18px; width:max-content; border-radius:14px; background:#f9dfa3; font-size:1.23em; }
+.robot-rhythm progress { width:min(80%,430px); accent-color:#516e51; }
+.robot-rhythm [data-rhythm-start] { margin-top:10px; }
+.robot-aim-line { position:absolute; z-index:1; left:20%; bottom:12%; width:68%; border-top:3px dashed #835a26; transform-origin:100% 50%; transform:rotate(calc(19deg * (var(--position) - .67) * 4)); }
+.robot-track.is-ready .robot-aim-line { border-color:#278046; }
+@media (max-width:680px) {
+  .robot-sound-pads:has([data-sound]) { grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); }
+  .robot-project-photo { width:min(100%,230px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .habitat-wheel-dial { animation-duration:.01ms; }
+}

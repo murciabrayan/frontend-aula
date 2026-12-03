@@ -12,6 +12,9 @@ const publishedFirstGradeGuides = new Set([
   'primero-05-programacion-flechas.pdf', 'primero-06-patrones-mensajes.pdf',
   'primero-07-bucles.pdf', 'primero-08-bucles-practica.pdf',
   'primero-09-errores-programas.pdf', 'primero-10-ciudadania-digital.pdf',
+  'primero-01-biologia-mi-cuerpo-y-mis-sentidos.pdf', 'primero-01-robotica-makey-makey.pdf', 'primero-02-biologia-primero-seres-vivos.pdf',
+  'primero-02-robotica-creati-labs.pdf', 'primero-03-biologia-primero-semillas.pdf', 'primero-03-robotica-ruedas-y-ejes.pdf',
+  'primero-04-biologia-primero-animales.pdf', 'primero-04-robotica-primero-palancas.pdf',
 ]);
 const offlineMaterials = fs.readdirSync(path.join(source, 'materiales-sin-conexion'))
   // El corte publico actual contiene solamente las guias de grado primero.
@@ -38,6 +41,25 @@ const files = [
   'assets/animals-v3.png', 'assets/puzzle-garden-v3.png', 'assets/puzzle-classroom-v3.png',
   'assets/nunito-regular.ttf', 'assets/nunito-bold.ttf', 'assets/OFL-Nunito.txt',
   'assets/favicon.svg',
+  'annual-biology-younger.js', 'annual-curriculum.js', 'annual-games.js',
+  'annual-robotics.js', 'annual.css', 'drawing-board.js',
+  'primary-page.js', 'primary-practices.js', 'primary-units.css',
+  'primary-units.js', 'robotica-primero.html', 'robotics-first-activities.js',
+  'robotics-first-curriculum.js', 'robotics-first-games.js', 'robotics-first-page.js',
+  'robotics-first-scenarios.js', 'robotics-first.css', 'robotics-makey-demonstrations.js',
+  'second-grade-demonstrations.js', 'second-grade-engine.js', 'second-grade-games.js',
+  'second-grade-practices.js', 'second-grade-puzzles.js', 'second-grade-scenarios.js',
+  'second-grade-studio.js', 'second-grade.css', 'taller-primero.html',
+  'assets/annual-butterfly.webp', 'assets/annual-cloud.webp', 'assets/annual-frog.webp',
+  'assets/annual-leaf.webp', 'assets/annual-lever.webp', 'assets/annual-plant-clock.webp',
+  'assets/annual-seed.webp', 'assets/annual-seedling.webp', 'assets/annual-soil.webp',
+  'assets/annual-tree.webp', 'assets/annual-watering.webp', 'assets/annual-wetland.webp',
+  'assets/biologia-cuerpo-primero-v1.webp', 'assets/fifth-grade-sprites-v2.png', 'assets/fourth-grade-sprites-v1.png',
+  'assets/makey-makey-clasica-foto.jpg', 'assets/pinzas-cocodrilo-foto.jpg', 'assets/robotica-elefante.ogg',
+  'assets/robotica-habitats-v1.png', 'assets/robotica-leon.ogg', 'assets/robotica-montajes-creati-v1.png',
+  'assets/robotica-montajes-makey-v1.png', 'assets/robotics-first-sprites-v1.png', 'assets/second-grade-classroom-v2.png',
+  'assets/second-grade-hardware-v1.png', 'assets/second-grade-programming-v1.png', 'assets/second-grade-trust-v1.png',
+  'assets/annual-rover.webp',
   ...offlineMaterials,
 ];
 

@@ -75,3 +75,33 @@ window.ClassroomCatalog = {
   ],
 };
 window.FirstGradeCurriculum?.supplementCatalog(window.ClassroomCatalog);
+
+const lessonCards = (lessons, player) => Object.values(lessons).map(({ meta, intro, parts }) => ({
+  id: meta.slug,
+  title: meta.title,
+  description: intro,
+  art: meta.art,
+  cover: meta.cover,
+  available: true,
+  href: player + '?clase=' + meta.slug,
+  offline: 'primero-' + meta.number + '-' + meta.slug + '.pdf',
+  finalActivity: true,
+  parts: parts.map(({ id, title, description, art }) => ({ id, title, description, art })),
+}));
+
+const workshopLessons = [...Object.values(window.PrimaryUnits), ...Object.values(window.Annual.units)];
+const firstGrade = window.ClassroomCatalog.grades[0];
+window.ClassroomCatalog.roboticsGrades = window.ClassroomCatalog.grades.map(({ id, name, tone }) => ({
+  id, name, tone,
+  description: id === '1' ? 'Robots, señales y mecanismos.' : 'Clases en preparación.',
+  classes: id === '1' ? [
+    ...lessonCards(window.RoboticsFirstClasses, 'robotica-primero'),
+    ...lessonCards(workshopLessons.filter(unit => unit.meta.subject === 'robotica'), 'taller-primero'),
+  ] : [],
+}));
+
+window.ClassroomCatalog.biologyGrades = [{
+  id: firstGrade.id, name: firstGrade.name, tone: firstGrade.tone,
+  description: 'El cuerpo, los sentidos, las plantas y los animales.',
+  classes: lessonCards(workshopLessons.filter(unit => unit.meta.subject === 'biologia'), 'taller-primero'),
+}];

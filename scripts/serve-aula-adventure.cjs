@@ -7,7 +7,7 @@ const port = Number(process.env.AULA_PORT || 5182);
 const host = process.env.AULA_HOST || '127.0.0.1';
 const apiTarget = new URL(process.env.AULA_API_PROXY || 'http://127.0.0.1:8000');
 if (!['127.0.0.1', 'localhost', '[::1]'].includes(apiTarget.hostname) || apiTarget.protocol !== 'http:') throw Error('The local API proxy must target a loopback HTTP server.');
-const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf' };
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf' };
 if (!fs.existsSync(path.join(root, 'index.html'))) { console.error('Primero ejecuta: node scripts/build-aula-adventure.cjs'); process.exit(1); }
 const server = http.createServer((req, res) => {
   if (req.url.startsWith('/api/')) {
@@ -24,7 +24,7 @@ const server = http.createServer((req, res) => {
   if (pathname === '/aula-aventura') { res.writeHead(308, { Location: `/aula-aventura/${requestURL.search}` }); res.end(); return; }
   if (pathname.endsWith('.html')) { res.writeHead(308, { Location: `${pathname.slice(0, -5)}${requestURL.search}` }); res.end(); return; }
   let publicPath = pathname.startsWith('/aula-aventura/') ? pathname.slice('/aula-aventura'.length) : pathname;
-  if (publicPath === '/' || publicPath === '/grados' || /^\/grado\/[1-5](?:\/clase\/[a-z0-9-]+)?\/?$/.test(publicPath)) publicPath = '/index.html';
+  if (publicPath === '/' || publicPath === '/grados' || publicPath === '/robotica/grados' || /^\/biologia\/grado\/1(?:\/clase\/[a-z0-9-]+)?\/?$/.test(publicPath) || /^\/(?:robotica\/)?grado\/[1-5](?:\/clase\/[a-z0-9-]+)?\/?$/.test(publicPath)) publicPath = '/index.html';
   let file = path.resolve(root, '.' + publicPath);
   if (!path.extname(publicPath) && fs.existsSync(`${file}.html`)) file = `${file}.html`;
   const relative = path.relative(root, file);
@@ -36,7 +36,7 @@ const server = http.createServer((req, res) => {
       'Content-Length': stat.size,
       'Cache-Control': 'no-cache',
       'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'",
+      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'",
     });
     if (req.method === 'HEAD') { res.end(); return; }
     const stream = fs.createReadStream(file);

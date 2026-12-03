@@ -13,10 +13,11 @@
   <link rel="stylesheet" href="catalog.css">
   <link rel="stylesheet" href="contrast.css">
   <link rel="stylesheet" href="sessions.css">
+  <link rel="stylesheet" href="second-grade.css">
   <link rel="stylesheet" href="desktop.css"><link rel="stylesheet" href="sequence.css"><link rel="stylesheet" href="technology.css"><link rel="stylesheet" href="programming-first.css"><link rel="stylesheet" href="first-path.css"><link rel="stylesheet" href="exploradores.css">
   <script defer src="aula-config.js"></script><script defer src="session-api.js"></script><script defer src="teacher-access.js"></script>
   <script defer src="first-grade-curriculum.js"></script>
-  <script defer src="catalog-data.js"></script>
+  <script defer src="robotics-first-curriculum.js"></script><script defer src="annual-curriculum.js"></script><script defer src="annual-biology-younger.js"></script><script defer src="annual-robotics.js"></script><script defer src="primary-units.js"></script><script defer src="catalog-data.js"></script>
   <script defer src="catalog.js"></script>
 </head>
 <body>
@@ -67,7 +68,11 @@
         <img class="school-logo" src="assets/school-logo.png" alt="Escudo del Gimnasio los Cerros" width="48" height="52">
         <span><strong>Gimnasio los Cerros</strong><small>AULA INTERACTIVA</small></span>
       </a>
-      <span class="subject-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 21h8m-4-4v4"/></svg> Informática</span>
+      <span class="subject-label">Informática</span>
+      <nav id="catalog-subjects" class="catalog-subjects" aria-label="Materias" hidden>
+        <a href="grados" data-route="/grados">Informática</a>
+        <a href="robotica/grados" data-route="/robotica/grados">Robótica</a>
+      </nav>
       <a class="session-link" href="docente?panel=sesiones">Sesiones de clase →</a>
     </header>
     <main id="catalog-main" tabindex="-1">
