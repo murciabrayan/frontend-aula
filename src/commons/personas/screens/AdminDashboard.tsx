@@ -45,7 +45,7 @@ const AdminDashboard: React.FC = () => {
         />
       }
     >
-      <AdminContent activeModule={activeModule} />
+      <AdminContent activeModule={activeModule} onModuleChange={setActiveModule} />
     </DashboardLayout>
   );
 };

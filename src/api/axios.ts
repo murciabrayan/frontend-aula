@@ -37,6 +37,7 @@ const AUTH_EXEMPT_PATHS = [
 ];
 const LOADING_EXEMPT_PATHS = [
   "/api/data-policy/",
+  "/api/admin/dashboard/",
 ];
 
 const getOriginFromUrl = (value?: string) => {
